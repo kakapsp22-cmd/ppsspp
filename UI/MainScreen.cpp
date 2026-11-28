@@ -436,7 +436,7 @@ void MainScreen::CreateViews() {
 	// Scrolling action menu to the right.
 	using namespace UI;
 
-	const bool vertical = GetDeviceOrientation() == DeviceOrientation::Portrait;
+	const bool vertical = true;  // PSP-style: icon bar on top, games below (also in landscape)
 
 	auto mm = GetI18NCategory(I18NCat::MAINMENU);
 
