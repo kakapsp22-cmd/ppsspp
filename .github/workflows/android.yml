@@ -1,0 +1,39 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-26.04
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Check out submodules
+      shell: bash
+      run: .github/checkout-submodules.sh
+
+    - name: Setup Android NDK
+      uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779 # v1.6.0
+      id: setup-ndk
+      with:
+        ndk-version: r29
+
+    - name: Build Android arm64
+      env:
+        CC: clang
+        CXX: clang++
+        NDK: ${{ steps.setup-ndk.outputs.ndk-path }}
+      run: |
+        cd android && ./ab.sh APP_ABI=arm64-v8a UNITTEST=1 HEADLESS=1
+
+    - name: List APK files
+      if: always()
+      run: find . -name "*.apk" -print
+
+    - name: Upload APK
+      uses: actions/upload-artifact@v7
+      with:
+        name: ppsspp-android-apk
+        path: android/**/*.apk
+        if-no-files-found: warn
